@@ -86,8 +86,8 @@ class PickServiceTest {
     @DisplayName("업로드 사진과 무드가 비슷한 순서로 최대 5개를 추천한다")
     void recommend_orders_by_similarity_and_limits_to_five() {
         givenPickRequestSaved();
-        given(imageStorageClient.issueReadUrl(IMAGE_KEY)).willReturn("https://read");
-        given(moodAnalysisClient.analyze("https://read")).willReturn(MoodVectorFixture.serene());
+        given(imageStorageClient.download(IMAGE_KEY)).willReturn(DUMMY_BYTES);
+        given(moodAnalysisClient.analyze(DUMMY_DATA_URI)).willReturn(MoodVectorFixture.serene());
         given(pickCandidateReader.readByAreas(any(), any(PickAreas.class), anyInt()))
                 .willReturn(List.of(
                         candidate(1L, MoodVectorFixture.lively()),
@@ -180,7 +180,7 @@ class PickServiceTest {
     @DisplayName("무드 분석이 실패하면 지역 내 인기순 fallback을 반환한다")
     void recommend_returns_popular_fallback_on_analysis_failure() {
         givenPickRequestSaved();
-        given(imageStorageClient.issueReadUrl(IMAGE_KEY)).willReturn("https://read");
+        given(imageStorageClient.download(IMAGE_KEY)).willReturn(DUMMY_BYTES);
         given(moodAnalysisClient.analyze(anyString())).willThrow(new IllegalStateException("LLM 호출 실패"));
         given(pickCandidateReader.readPopularByAreas(any(), any(PickAreas.class), anyInt()))
                 .willReturn(List.of(candidate(1L, null), candidate(2L, null)));
@@ -196,7 +196,7 @@ class PickServiceTest {
     @DisplayName("무드 분석이 실패하면 EMA 선호 벡터를 갱신하지 않는다")
     void recommend_does_not_update_preferred_mood_on_analysis_failure() {
         givenPickRequestSaved();
-        given(imageStorageClient.issueReadUrl(IMAGE_KEY)).willReturn("https://read");
+        given(imageStorageClient.download(IMAGE_KEY)).willReturn(DUMMY_BYTES);
         given(moodAnalysisClient.analyze(anyString())).willThrow(new IllegalStateException("LLM 호출 실패"));
         given(pickCandidateReader.readPopularByAreas(any(), any(PickAreas.class), anyInt()))
                 .willReturn(List.of(candidate(1L, null)));
@@ -210,7 +210,7 @@ class PickServiceTest {
     @Test
     @DisplayName("업로드 URL을 발급할 수 없으면 그 오류를 그대로 전달한다")
     void recommend_propagates_storage_failure() {
-        given(imageStorageClient.issueReadUrl(IMAGE_KEY))
+        given(imageStorageClient.download(IMAGE_KEY))
                 .willThrow(new BusinessException(ErrorCode.IMAGE_UPLOAD_UNAVAILABLE));
 
         assertThatThrownBy(() -> pickService.recommend(memberId, IMAGE_KEY, List.of(SEOUL)))
@@ -406,9 +406,13 @@ class PickServiceTest {
         return PickResultSpot.of(pickId, spotId, rank, 0.9, fallback);
     }
 
+    private static final byte[] DUMMY_BYTES = new byte[]{(byte) 0xFF, (byte) 0xD8};
+    private static final String DUMMY_DATA_URI = "data:image/jpeg;base64,"
+            + java.util.Base64.getEncoder().encodeToString(DUMMY_BYTES);
+
     private void givenAnalyzed(MoodVector vector) {
-        given(imageStorageClient.issueReadUrl(IMAGE_KEY)).willReturn("https://read");
-        given(moodAnalysisClient.analyze("https://read")).willReturn(vector);
+        given(imageStorageClient.download(IMAGE_KEY)).willReturn(DUMMY_BYTES);
+        given(moodAnalysisClient.analyze(DUMMY_DATA_URI)).willReturn(vector);
     }
 
     private void givenPickRequestSaved() {

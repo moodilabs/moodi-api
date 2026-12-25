@@ -16,6 +16,12 @@ public interface ImageStorageClient {
      */
     String issueReadUrl(String objectName);
 
+    /**
+     * 업로드된 사진의 바이트를 직접 읽는다.
+     * OpenAI Vision API에 signed URL 대신 base64 data URI로 보낼 때 사용한다.
+     */
+    byte[] download(String objectName);
+
     /** 회원 탈퇴 시 원본 사진 삭제. 없는 객체는 조용히 넘어간다. */
     void delete(String objectName);
 
