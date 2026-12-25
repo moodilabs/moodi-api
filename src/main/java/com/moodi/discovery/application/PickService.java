@@ -182,6 +182,10 @@ public class PickService {
     private MoodVector analyze(String imageKey) {
         try {
             byte[] imageBytes = imageStorageClient.download(imageKey);
+            String magic = imageBytes.length >= 4
+                    ? String.format("%02X %02X %02X %02X", imageBytes[0], imageBytes[1], imageBytes[2], imageBytes[3])
+                    : "too short";
+            log.info("Pick 이미지 다운로드 완료: key={}, size={}B, magic=[{}]", imageKey, imageBytes.length, magic);
             String base64 = java.util.Base64.getEncoder().encodeToString(imageBytes);
             String dataUri = "data:image/jpeg;base64," + base64;
             return moodAnalysisClient.analyze(dataUri);
