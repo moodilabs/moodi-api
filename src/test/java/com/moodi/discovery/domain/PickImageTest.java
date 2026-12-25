@@ -15,8 +15,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class PickImageTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"image/jpeg", "image/png", "image/heic"})
-    @DisplayName("JPG·PNG·HEIC는 업로드할 수 있다")
+    @ValueSource(strings = {"image/jpeg", "image/png", "image/gif", "image/webp"})
+    @DisplayName("JPG·PNG·GIF·WEBP는 업로드할 수 있다")
     void of_allows_supported_types(String contentType) {
         PickImage image = PickImage.of(contentType, 1024);
 
@@ -32,9 +32,9 @@ class PickImageTest {
     }
 
     @Test
-    @DisplayName("스팟 이미지에서 쓰는 webp는 Pick에서는 허용하지 않는다")
-    void of_rejects_webp() {
-        assertThatThrownBy(() -> PickImage.of("image/webp", 1024))
+    @DisplayName("HEIC는 OpenAI Vision이 지원하지 않아 업로드할 수 없다")
+    void of_rejects_heic() {
+        assertThatThrownBy(() -> PickImage.of("image/heic", 1024))
                 .isInstanceOf(BusinessException.class)
                 .hasFieldOrPropertyWithValue("errorCode", ErrorCode.PICK_UNSUPPORTED_IMAGE_TYPE);
     }
@@ -76,9 +76,9 @@ class PickImageTest {
     void object_name_is_scoped_by_member() {
         UUID memberId = UUID.randomUUID();
 
-        String objectName = PickImage.of("image/heic", 1024).objectName(memberId);
+        String objectName = PickImage.of("image/webp", 1024).objectName(memberId);
 
-        assertThat(objectName).startsWith("picks/" + memberId + "/").endsWith(".heic");
+        assertThat(objectName).startsWith("picks/" + memberId + "/").endsWith(".webp");
     }
 
     @Test

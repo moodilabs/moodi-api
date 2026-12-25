@@ -63,7 +63,7 @@ class PickImageUploadServiceTest {
     @Test
     @DisplayName("지원하지 않는 형식이면 스토리지를 호출하지 않는다")
     void issue_upload_url_rejects_unsupported_type_before_calling_storage() {
-        assertThatThrownBy(() -> pickImageUploadService.issueUploadUrl(memberId, "image/gif", 1024))
+        assertThatThrownBy(() -> pickImageUploadService.issueUploadUrl(memberId, "image/heic", 1024))
                 .isInstanceOf(BusinessException.class)
                 .hasFieldOrPropertyWithValue("errorCode", ErrorCode.PICK_UNSUPPORTED_IMAGE_TYPE);
 
