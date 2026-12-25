@@ -180,9 +180,11 @@ public class PickService {
      * 429·타임아웃·호출 거부 등 외부 AI 관련 {@link RuntimeException}만 fallback 대상이다.
      */
     private MoodVector analyze(String imageKey) {
-        String readUrl = imageStorageClient.issueReadUrl(imageKey);
         try {
-            return moodAnalysisClient.analyze(readUrl);
+            byte[] imageBytes = imageStorageClient.download(imageKey);
+            String base64 = java.util.Base64.getEncoder().encodeToString(imageBytes);
+            String dataUri = "data:image/jpeg;base64," + base64;
+            return moodAnalysisClient.analyze(dataUri);
         } catch (BusinessException e) {
             throw e;
         } catch (RuntimeException e) {

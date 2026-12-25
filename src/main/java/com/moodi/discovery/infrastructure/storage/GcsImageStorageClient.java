@@ -69,6 +69,11 @@ public class GcsImageStorageClient implements ImageStorageClient {
     }
 
     @Override
+    public byte[] download(String objectName) {
+        return storage.readAllBytes(properties.bucket(), objectName);
+    }
+
+    @Override
     public void delete(String objectName) {
         storage.delete(properties.bucket(), objectName);
     }
