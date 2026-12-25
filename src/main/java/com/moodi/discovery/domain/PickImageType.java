@@ -8,14 +8,15 @@ import java.util.Arrays;
 /**
  * Pick 추천에 업로드할 수 있는 이미지 형식 (DSC-04).
  *
- * <p>{@code spot}의 {@code GcsSpotImageUploader}는 TourAPI 이미지를 다루느라 webp를 허용하고 heic를 모른다.
- * Pick은 사용자 기기의 사진을 받으므로 허용 목록이 다르다. 그래서 그쪽을 재사용하지 않고 여기서 새로 정의한다.
+ * <p>OpenAI Vision API가 지원하는 형식(JPEG·PNG·GIF·WEBP)만 허용한다.
+ * HEIC(iOS 기본 포맷)는 OpenAI가 지원하지 않아 클라이언트에서 JPEG로 변환 후 업로드해야 한다.
  */
 public enum PickImageType {
 
     JPEG("image/jpeg", "jpg"),
     PNG("image/png", "png"),
-    HEIC("image/heic", "heic");
+    GIF("image/gif", "gif"),
+    WEBP("image/webp", "webp");
 
     private final String contentType;
     private final String extension;
