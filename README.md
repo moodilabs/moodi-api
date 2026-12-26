@@ -1,6 +1,6 @@
 <div align="center">
 
-# Moodi API
+# Moodi
 
 ### 나의 무드에서 시작하는 여행
 
